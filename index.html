@@ -4,25 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>高考提分工具箱 · Gaokao Toolkit</title>
-<meta name="description" content="总分计算与提分拆解、英语单词滚动复习、晚自习时间分配、提分闯关、错题收集本。纯本地计算，进度存浏览器。">
+<meta name="description" content="总分计算与提分拆解、英语单词滚动复习、晚自习时间分配、错题收集本。纯本地计算，进度存浏览器。">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#16213a;--line:#334155;--text:#e2e8f0;--muted:#94a3b8;
---accent:#38bdf8;--accent2:#818cf8;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--radius:16px}
+:root{--bg:#f6f4ef;--card:#fffdf8;--card2:#f1eee5;--line:#ddd6c7;--text:#26241f;--muted:#6f6a5e;
+--accent:#2e5e4e;--good:#2e7d4f;--warn:#9a6206;--bad:#b42318;--radius:10px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#0f172a,#111c33 55%,#0b1220);color:var(--text);
+body{background:var(--bg);color:var(--text);
 font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;padding:20px 14px 48px}
 .wrap{max-width:880px;margin:0 auto}
-header{text-align:center;padding:26px 10px 8px}
-header h1{font-size:clamp(26px,6vw,40px);letter-spacing:.04em;background:linear-gradient(90deg,var(--accent),var(--accent2));
--webkit-background-clip:text;background-clip:text;color:transparent}
-header p{color:var(--muted);margin-top:8px;font-size:14px;line-height:1.6}
-.countdown{display:inline-block;margin-top:14px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;
-background:rgba(56,189,248,.08);font-size:14px}
-.countdown b{color:var(--accent);font-size:18px}
+header{padding:28px 2px 4px;border-bottom:2px solid var(--text)}
+header h1{font-size:clamp(26px,6vw,36px);letter-spacing:.02em;font-weight:800}
+header p{color:var(--muted);margin-top:8px;font-size:14px;line-height:1.65}
+.countdown{margin:14px 0 16px;font-size:14px;color:var(--muted)}
+.countdown b{color:var(--accent);font-size:19px}
 nav.tabs{display:flex;gap:8px;margin:22px 0 16px;flex-wrap:wrap}
-nav.tabs button{flex:1;min-width:96px;padding:13px 6px;border-radius:12px;border:1px solid var(--line);
-background:var(--card2);color:var(--muted);font-size:14.5px;cursor:pointer;transition:.2s;min-height:48px}
-nav.tabs button.active{background:linear-gradient(90deg,#0369a1,#4338ca);color:#fff;border-color:transparent;font-weight:700}
+nav.tabs button{flex:1;min-width:96px;padding:12px 6px;border-radius:8px;border:1px solid var(--line);
+background:transparent;color:var(--muted);font-size:14.5px;cursor:pointer;min-height:48px}
+nav.tabs button.active{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
 section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px}
 section.panel.active{display:block}
 h2{font-size:19px;margin-bottom:6px}
@@ -30,97 +28,95 @@ h2{font-size:19px;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
 .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
-background:#0b1220;color:var(--text);font-size:16px;outline:none;font-family:inherit}
+background:#fff;color:var(--text);font-size:16px;outline:none;font-family:inherit}
 .field textarea{resize:vertical;min-height:64px;font-size:15px}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
-.btn{display:block;width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;cursor:pointer;min-height:50px;
-background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;font-size:16px;font-weight:700;transition:.2s}
-.btn:hover{filter:brightness(1.12)} .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:1px solid var(--accent);border-radius:8px;cursor:pointer;min-height:50px;
+background:var(--accent);color:#fff;font-size:16px;font-weight:700}
+.btn:hover{background:#264f41} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
 .btn.small{width:auto;margin-top:0;padding:9px 16px;font-size:14px;min-height:42px}
 .result{margin-top:20px;display:none}.result.show{display:block}
 .big{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.stat{flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-.stat .num{font-size:27px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat{flex:1;min-width:120px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center}
+.stat .num{font-size:27px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 .stat .lab{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:500;font-size:13px}
-.bar{height:8px;background:#0b1220;border-radius:99px;overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
+.bar{height:8px;background:#e7e1d2;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;white-space:nowrap}
-.tag.hot{background:rgba(248,113,113,.15);color:var(--bad)}
-.tag.mid{background:rgba(251,191,36,.15);color:var(--warn)}
-.tag.ok{background:rgba(52,211,153,.15);color:var(--good)}
-.note{margin-top:14px;padding:12px 14px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.25);
-border-radius:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1}
+.tag.hot{background:#f9e8e5;color:var(--bad)}
+.tag.mid{background:#f5ecd7;color:var(--warn)}
+.tag.ok{background:#e4efe6;color:var(--good)}
+.note{margin-top:14px;padding:12px 14px;background:var(--card2);border-left:3px solid var(--accent);
+border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.7;color:var(--text)}
 .timeline{margin-top:6px}
 .slot{display:flex;gap:12px;margin-bottom:10px}
 .slot .time{width:104px;flex:none;text-align:right;color:var(--muted);font-size:13px;padding-top:12px;font-variant-numeric:tabular-nums}
-.slot .block{flex:1;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card2)}
+.slot .block{flex:1;border-radius:8px;padding:12px 14px;border:1px solid var(--line);background:var(--card2)}
 .slot .block b{font-size:15px}.slot .block span{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.55}
 .slot .dur{width:56px;flex:none;text-align:center;padding-top:12px;color:var(--accent);font-weight:700}
 .scroll{overflow-x:auto}
-/* 闯关地图 */
-.map{position:relative;padding:8px 0}
-.level{display:flex;align-items:center;gap:14px;margin:0 auto 6px;max-width:520px}
-.level:nth-child(even){flex-direction:row-reverse;text-align:right}
-.node{flex:none;width:66px;height:66px;border-radius:50%;border:3px solid var(--line);background:var(--card2);
-display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s;color:var(--text)}
-.node .n{font-size:19px;font-weight:800;line-height:1}
-.node .s{font-size:11px;color:var(--warn);letter-spacing:1px}
-.level.locked .node{opacity:.4;cursor:not-allowed}
-.level.done .node{border-color:var(--good);background:rgba(52,211,153,.14)}
-.level.current .node{border-color:var(--accent);box-shadow:0 0 0 5px rgba(56,189,248,.18);animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(56,189,248,.25)}50%{box-shadow:0 0 0 9px rgba(56,189,248,.08)}}
-.level .meta{flex:1;min-width:0}
-.level .meta b{font-size:15px}
-.level .meta span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
-.connector{width:3px;height:26px;background:var(--line);margin:0 auto;border-radius:2px}
-.task{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:12px;
-background:var(--card2);margin-bottom:10px;cursor:pointer}
-.task input{width:22px;height:22px;flex:none;accent-color:var(--good);margin-top:1px;cursor:pointer}
-.task b{font-size:15px}.task span{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.55}
-.task.checked b{text-decoration:line-through;color:var(--muted)}
-.stars{font-size:26px;letter-spacing:4px;color:#475569}
-.stars .on{color:var(--warn)}
 /* 错题本 */
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .filters .wide{grid-column:1/-1}
-.wrong{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:11px}
-.wrong.mastered{border-color:rgba(52,211,153,.5);opacity:.82}
+.wrong{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px;margin-bottom:11px}
+.wrong.mastered{border-color:#a9c6b2;opacity:.85}
 .wrong .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
 .wrong .top time{margin-left:auto;color:var(--muted);font-size:12px}
 .wrong h3{font-size:15.5px;line-height:1.55;word-break:break-word}
 .wrong p{color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:5px;word-break:break-word;white-space:pre-wrap}
 .wrong .ops{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#0b1220;color:var(--text);
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);
 font-size:13px;cursor:pointer;min-height:38px}
 .chip:hover{border-color:var(--accent)} .chip.danger:hover{border-color:var(--bad);color:var(--bad)}
-.chip.on{background:rgba(52,211,153,.16);border-color:var(--good);color:var(--good);font-weight:700}
+.chip.on{background:#e4efe6;border-color:var(--good);color:var(--good);font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:14px;line-height:1.8}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#1e2a4a;border:1px solid var(--warn);
-color:var(--text);padding:13px 20px;border-radius:14px;font-size:14.5px;z-index:50;transition:transform .35s;max-width:92vw;text-align:center;
-box-shadow:0 12px 36px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--text);
+color:var(--bg);padding:13px 20px;border-radius:8px;font-size:14.5px;z-index:50;transition:transform .35s;max-width:92vw;text-align:center;
+box-shadow:0 8px 24px rgba(38,36,31,.25)}
 .toast.show{transform:translate(-50%,0)}
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.8}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn-row .btn{flex:1;min-width:180px;margin-top:0}
+.print-meta{display:none}
+@media print{
+@page{margin:14mm}
+body{background:#fff;color:#000;padding:0}
+header,nav.tabs,footer,.toast,.btn,.btn-row{display:none!important}
+section.panel{display:none!important;background:#fff;border:none;padding:0;color:#000}
+body.printing section.panel.print-target{display:block!important}
+body:not(.printing) section.panel.active{display:block!important}
+section.panel .desc,section.panel .grid,section.panel .filters,section.panel .field,.wrong .ops{display:none!important}
+h2{color:#000;font-size:20px;margin-bottom:6px}
+.print-meta{display:block;color:#333;font-size:13px;margin-bottom:14px}
+.result{display:block!important}
+.stat,.slot .block,.note,.wrong{background:#fff;border:1px solid #999;color:#000;break-inside:avoid}
+.stat .num{color:#000}.stat .lab,.slot .time,.slot .block span,.wrong p{color:#333}
+.slot .dur{color:#000}
+th,td{border-bottom:1px solid #bbb;color:#000}th{color:#333}
+.bar{border:1px solid #999;background:#fff}.bar i{background:#666}
+.tag{border:1px solid #999;color:#000;background:#fff}
+}
 @media(max-width:560px){.slot .time{width:82px;font-size:12px}.slot .dur{width:44px}
-nav.tabs button{min-width:30%}section.panel{padding:18px 14px}.node{width:58px;height:58px}}
+nav.tabs button{min-width:30%}section.panel{padding:18px 14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>🎓 高考提分工具箱</h1>
-  <p>总分拆解 · 单词滚动复习 · 晚自习分配 · 提分闯关 · 错题收集本<br>纯本地计算，不联网、不上传，进度只留在你的浏览器里</p>
-  <div class="countdown">距离高考还有 <b id="cdDays">—</b> 天 · ⭐ <b id="headStars">0</b>/36 · 错题掌握 <b id="headMaster">0</b></div>
+  <h1>高考提分工具箱</h1>
+  <p>总分拆解 · 单词滚动复习 · 晚自习分配 · 错题收集本<br>纯本地计算，不联网、不上传，进度只留在你的浏览器里</p>
+  <div class="countdown">距离高考还有 <b id="cdDays">—</b> 天 · 错题掌握 <b id="headMaster">0</b></div>
 </header>
 
 <nav class="tabs">
   <button class="active" data-tab="score">📊 总分计算</button>
   <button data-tab="words">🔤 单词计划</button>
   <button data-tab="study">⏱ 晚自习</button>
-  <button data-tab="quest">🗺️ 提分闯关</button>
   <button data-tab="wrong">📕 错题本</button>
 </nav>
 
@@ -140,21 +136,23 @@ nav.tabs button{min-width:30%}section.panel{padding:18px 14px}.node{width:58px;h
 <!-- 2. 单词复习计划 -->
 <section class="panel" id="panel-words">
   <h2>英语单词滚动复习计划</h2>
-  <p class="desc">输入生词总数和可用天数，生成每日新词量与「一背四复习」节奏：当天初背，之后按 +1、+3、+7、+15 天滚动复习。复习量会随进度叠加，提前看清每天的真实负担。</p>
+  <p class="desc">输入生词总数和可用天数，生成每日新词量与「一背四复习」节奏：当天初背，之后按 +1、+3、+7、+15 天滚动复习。复习量会随进度叠加，提前看清每天的真实负担。生成后可一键打印，贴在桌边照着背。</p>
   <div class="grid">
     <div class="field"><label>生词总数（个）</label><input type="number" id="wordTotal" value="2200" min="10"></div>
     <div class="field"><label>计划天数（天）</label><input type="number" id="wordDays" value="60" min="7"></div>
     <div class="field"><label>每天可用碎片时段</label>
       <select id="wordSlots"><option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="4">4 次</option></select></div>
   </div>
+  <p class="print-meta" id="wordPrintMeta"></p>
   <button class="btn" id="calcWordsBtn">生成复习计划</button>
   <div class="result" id="wordResult"></div>
+  <button class="btn ghost" id="printWordsBtn">🖨 一键打印单词计划</button>
 </section>
 
 <!-- 3. 晚自习分配 -->
 <section class="panel" id="panel-study">
   <h2>晚自习 90 分钟分配器</h2>
-  <p class="desc">按主攻科目自动排晚自习：主攻 55% + 英语阅读 33% + 收尾 12%。支持作文日模式；主攻为英语时自动合并阅读与单词复习。</p>
+  <p class="desc">按主攻科目自动排晚自习：主攻 55% + 英语阅读 33% + 收尾 12%。支持作文日模式；主攻为英语时自动合并阅读与单词复习。生成后可一键打印今晚时间表。</p>
   <div class="grid">
     <div class="field"><label>开始时间</label><input type="time" id="studyStart" value="21:00"></div>
     <div class="field"><label>总时长（分钟）</label><input type="number" id="studyMins" value="90" min="30" max="240" step="10"></div>
@@ -163,28 +161,16 @@ nav.tabs button{min-width:30%}section.panel{padding:18px 14px}.node{width:58px;h
     <div class="field"><label>今天是作文日吗</label>
       <select id="studyEssay"><option value="0">不是</option><option value="1">是（阅读减1篇+作文仿写）</option></select></div>
   </div>
+  <p class="print-meta" id="studyPrintMeta"></p>
   <button class="btn" id="calcStudyBtn">生成今晚时间表</button>
   <div class="result" id="studyResult"></div>
+  <button class="btn ghost" id="printStudyBtn">🖨 一键打印晚自习计划</button>
 </section>
 
-<!-- 4. 提分闯关 -->
-<section class="panel" id="panel-quest">
-  <h2>🗺️ 提分闯关</h2>
-  <p class="desc">12 关从「摸清家底」打到「决战高考」。点开当前关卡，完成 3 个任务后按完成质量领星：勉强完成 ⭐、达标 ⭐⭐、优秀 ⭐⭐⭐。星星和进度保存在本机，关卡只能顺序解锁——跳关刷星不存在的。</p>
-  <div class="big">
-    <div class="stat"><div class="num" id="qStars">0/36</div><div class="lab">累计星星</div></div>
-    <div class="stat"><div class="num" id="qLevel">1/12</div><div class="lab">当前关卡</div></div>
-    <div class="stat"><div class="num" id="qRank">新手</div><div class="lab">当前称号</div></div>
-  </div>
-  <div class="map" id="questMap"></div>
-  <div id="questDetail"></div>
-  <button class="btn ghost" id="questReset">↻ 重置闯关进度</button>
-</section>
-
-<!-- 5. 错题本 -->
+<!-- 4. 错题本 -->
 <section class="panel" id="panel-wrong">
   <h2>📕 错题收集本</h2>
-  <p class="desc">错题不收集，等于白错。把题目、错因和正确思路记下来，复习时按科目/状态筛选，做对了就标记掌握。全部存在本机浏览器。</p>
+  <p class="desc">错题不收集，等于白错。把题目、错因和正确思路记下来，复习时按科目/状态筛选，做对了就标记掌握。全部存在本机浏览器，可一键复制或下载 Markdown 备份。</p>
   <div class="big">
     <div class="stat"><div class="num" id="wTotal">0</div><div class="lab">错题总数</div></div>
     <div class="stat"><div class="num" id="wMastered">0</div><div class="lab">已掌握</div></div>
@@ -209,7 +195,10 @@ nav.tabs button{min-width:30%}section.panel{padding:18px 14px}.node{width:58px;h
       <select id="fStatus"><option value="">全部状态</option><option value="todo">未掌握</option><option value="done">已掌握</option></select></div>
   </div>
   <div id="wrongList"></div>
-  <button class="btn ghost" id="wExportBtn">📋 导出错题本（复制文本）</button>
+  <div class="btn-row">
+    <button class="btn ghost" id="wCopyBtn">📋 复制错题本（Markdown）</button>
+    <button class="btn ghost" id="wDownloadBtn">⬇️ 下载 Markdown 文件</button>
+  </div>
 </section>
 
 <footer>Gaokao Toolkit · 开源小工具 · 所有计算与进度均在本地<br>提分拆解为估算参考，请结合老师建议调整</footer>
@@ -225,9 +214,10 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
 
 /* ---------- 存档 ---------- */
-const SAVE_KEY="gaokao-toolkit-v2";
-let save={inputs:{},quest:{unlocked:1,stars:{},checks:{}},wrongs:null};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw)save=Object.assign(save,JSON.parse(raw));}catch(e){}
+const SAVE_KEY="gaokao-toolkit-v3";
+let save={inputs:{},wrongs:null};
+try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem("gaokao-toolkit-v2");
+  if(raw){const old=JSON.parse(raw);save.inputs=old.inputs||{};save.wrongs=old.wrongs||null;}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 
 /* ---------- 页签 ---------- */
@@ -288,7 +278,7 @@ function calcScore(){
    '<div class="stat"><div class="num">'+perWeek+'</div><div class="lab">平均每周需涨（分）</div></div></div>'+
    '<div class="scroll"><table><tr><th>科目</th><th>当前</th><th style="min-width:90px">得分率</th><th></th><th>需提</th><th>目标分</th><th>定位</th></tr>'+rows+"</table></div>"+
    '<div class="note">'+(gap>0
-     ?"拆解逻辑：得分率越低、剩余空间越大，分到的提分任务越多；单科目标封顶满分的 92%，不做不切实际的假设。距高考 "+days+" 天，平均每周涨 "+perWeek+" 分——把周目标再拆到每天的错题和单词量上，就能落地。想把目标变成行动？去「提分闯关」打第一关。"
+     ?"拆解逻辑：得分率越低、剩余空间越大，分到的提分任务越多；单科目标封顶满分的 92%，不做不切实际的假设。距高考 "+days+" 天，平均每周涨 "+perWeek+" 分——把周目标再拆到每天的错题和单词量上，就能落地。把周目标落到「单词计划」的每日量和「错题本」的清账上，一天一天执行。"
      :"当前总分已达到目标，接下来以守住强科、补齐短板波动为主，定期用限时套卷验证稳定性。")+"</div>";
   $("scoreResult").classList.add("show");
 }
@@ -359,88 +349,32 @@ function calcStudy(){
 }
 $("calcStudyBtn").onclick=calcStudy;
 
-/* ---------- 4. 提分闯关 ---------- */
-const LEVELS=[
- {name:"摸清家底",desc:"知道自己站在哪",tasks:[["算一次总分拆解","在「总分计算」填真实分数，记下差距"],["找出最大杠杆科","得分率最低的那科，就是主攻方向"],["定周目标","把差距除以剩余周数，写在纸上"]]},
- {name:"单词开局",desc:"生词量先筛一遍",tasks:[["筛词","认识的划掉，只留真生词"],["生成复习计划","在「单词计划」排好每日量"],["背完第一天","初背 + 睡前快扫一遍"]]},
- {name:"错题建档",desc:"错题本开张",tasks:[["收 3 道错题","题目+错因+正确思路，缺一不可"],["标出错因分布","哪种错因最多，先治哪种"],["重做一遍","不看答案，独立做对才算"]]},
- {name:"晚自习定型",desc:"90 分钟排成表",tasks:[["生成今晚时间表","在「晚自习」按主攻科排好"],["完整执行一晚","不刷手机，段间只活动 1 分钟"],["睡前收尾","单词最后一扫 + 明日任务"]]},
- {name:"弱科攻坚 I",desc:"基础题先拿满",tasks:[["主攻科基础题 20 道","只做基础和中档，限时"],["错题全部入本","当天错当天收"],["复盘错因","概念不清的回课本补"]]},
- {name:"阅读提速",desc:"英语阅读限时练",tasks:[["限时阅读 2 篇","每篇不超过 8 分钟"],["错题定位原文","每道错题找到依据句"],["生词标记","不认识的词进单词计划"]]},
- {name:"套卷初测",desc:"第一次限时整卷",tasks:[["限时做一套卷","严格按考试时间，不暂停"],["批改并算分","和目标分比一比"],["错题分类入本","按错因归类统计"]]},
- {name:"弱科攻坚 II",desc:"中档题成片拿",tasks:[["主攻科专题训练","挑最弱的 1 个专题打透"],["同类题连做 10 道","做到形成条件反射"],["旧错题清账","错题本里未掌握的过一遍"]]},
- {name:"作文素材",desc:"背诵 + 仿写",tasks:[["背 5 个好句","中英各选一科主攻"],["仿写一段","换题材套用句式"],["限时成文","40 分钟写完一篇"]]},
- {name:"强科守擂",desc:"强科不许回吐",tasks:[["强科限时套题","验证稳定性"],["易错点清单","把老毛病列成检查表"],["保持手感","隔天一练，不断线"]]},
- {name:"全真模拟",desc:"按高考节奏走",tasks:[["两天四科模拟","时间表完全照高考"],["每科算分复盘","差距还剩多少"],["调整最后一搏","时间只投给能涨分的点"]]},
- {name:"决战高考",desc:"把会的全拿下",tasks:[["考前清单","证件、文具、作息全部确认"],["错题本最后一扫","只看未掌握和易错点"],["稳住心态","会做的先做，不恋战"]]}
-];
-let openLevel=null;
-function totalStars(){return Object.values(save.quest.stars).reduce((a,b)=>a+b,0);}
-function rankOf(stars){
-  if(stars>=33)return "👑 王者";if(stars>=26)return "💎 钻石";if(stars>=19)return "🥇 黄金";
-  if(stars>=12)return "🥈 白银";if(stars>=5)return "🥉 青铜";return "🌱 新手";
+/* ---------- 打印计划 ---------- */
+function printPlan(panelId,prepare){
+  prepare();
+  document.querySelectorAll("section.panel").forEach(x=>x.classList.remove("print-target"));
+  $(panelId).classList.add("print-target");
+  document.body.classList.add("printing");
+  const cleanup=()=>{document.body.classList.remove("printing");
+    $(panelId).classList.remove("print-target");
+    window.removeEventListener("afterprint",cleanup);};
+  window.addEventListener("afterprint",cleanup);
+  setTimeout(cleanup,30000);
+  window.print();
 }
-function renderQuest(){
-  const stars=totalStars();
-  $("qStars").textContent=stars+"/36";
-  $("qLevel").textContent=Math.min(save.quest.unlocked,12)+"/12";
-  $("qRank").textContent=rankOf(stars);
-  $("headStars").textContent=stars;
-  $("questMap").innerHTML=LEVELS.map((lv,i)=>{
-    const n=i+1, st=save.quest.stars[n]||0;
-    const cls=n<save.quest.unlocked||st>0?"done":n===save.quest.unlocked?"current":"locked";
-    const starStr="★★★".slice(0,st)+"☆☆☆".slice(0,3-st);
-    return (i>0?'<div class="connector"></div>':"")+
-      '<div class="level '+cls+'"><button class="node" data-level="'+n+'" '+(cls==="locked"?"disabled":"")+
-      '><span class="n">'+(cls==="locked"?"🔒":n)+'</span><span class="s">'+starStr+'</span></button>'+
-      '<div class="meta"><b>第 '+n+" 关 · "+lv.name+"</b><span>"+lv.desc+
-      (st>0?" · 已得 "+st+" 星":cls==="current"?" · 点我开打":"")+"</span></div></div>";
-  }).join("");
-  document.querySelectorAll(".node[data-level]").forEach(b=>b.onclick=()=>{
-    openLevel=+b.dataset.level;renderQuestDetail();
-    $("questDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
-  });
-  renderQuestDetail();
-}
-function renderQuestDetail(){
-  const box=$("questDetail");
-  if(!openLevel){box.innerHTML='<div class="note">👆 点地图上的当前关卡开始闯关。完成任务、按质量领星，攒满 36 星封王。</div>';return;}
-  const lv=LEVELS[openLevel-1];
-  const checks=save.quest.checks[openLevel]||[false,false,false];
-  const doneCount=checks.filter(Boolean).length;
-  const got=save.quest.stars[openLevel]||0;
-  box.innerHTML='<div class="note" style="margin-top:18px"><b style="font-size:16px">第 '+openLevel+" 关 · "+lv.name+
-    "</b>　"+lv.desc+(got?'　<span class="stars">'+"★".repeat(got)+'<span class="on"></span></span>':"")+"</div>"+
-    '<div style="margin-top:14px">'+lv.tasks.map((t,i)=>
-      '<label class="task'+(checks[i]?" checked":"")+'"><input type="checkbox" data-task="'+i+'" '+(checks[i]?"checked":"")+
-      "><span><b>"+t[0]+"</b><span>"+t[1]+"</span></span></label>").join("")+"</div>"+
-    '<div class="field"><label>完成质量（决定星数）</label><select id="qQuality">'+
-    '<option value="1">勉强完成 ⭐</option><option value="2" selected>达标完成 ⭐⭐</option><option value="3">优秀完成 ⭐⭐⭐</option></select></div>'+
-    '<button class="btn" id="qClaim" '+(doneCount<3?"disabled":"")+">"+
-    (doneCount<3?"完成全部 3 个任务后领星（"+doneCount+"/3）":got?"更新本关星数":"🎉 领星并解锁下一关")+"</button>";
-  box.querySelectorAll("[data-task]").forEach(c=>c.onchange=()=>{
-    const arr=save.quest.checks[openLevel]||[false,false,false];
-    arr[+c.dataset.task]=c.checked;save.quest.checks[openLevel]=arr;persist();renderQuestDetail();
-  });
-  const claim=$("qClaim");
-  if(claim)claim.onclick=()=>{
-    const q=+$("qQuality").value;
-    const prev=save.quest.stars[openLevel]||0;
-    save.quest.stars[openLevel]=Math.max(prev,q);
-    if(openLevel>=save.quest.unlocked&&save.quest.unlocked<12)save.quest.unlocked=openLevel+1;
-    else if(openLevel===12&&save.quest.unlocked<12)save.quest.unlocked=12;
-    persist();
-    toast("⭐ 第 "+openLevel+" 关到手 "+save.quest.stars[openLevel]+" 星！累计 "+totalStars()+"/36 · "+rankOf(totalStars()));
-    if(openLevel<12)openLevel++;
-    renderQuest();
-  };
-}
-$("questReset").onclick=()=>{
-  if(!confirm("确定重置闯关进度（星星和解锁全部清零）吗？"))return;
-  save.quest={unlocked:1,stars:{},checks:{}};openLevel=null;persist();renderQuest();toast("闯关进度已重置");
-};
+$("printWordsBtn").onclick=()=>printPlan("panel-words",()=>{
+  calcWords();
+  $("wordPrintMeta").textContent="生词 "+$("wordTotal").value+" 个 · 计划 "+$("wordDays").value+
+    " 天 · 每天 "+$("wordSlots").value+" 次碎片时段 · 打印于 "+new Date().toLocaleDateString("zh-CN");
+});
+$("printStudyBtn").onclick=()=>printPlan("panel-study",()=>{
+  calcStudy();
+  $("studyPrintMeta").textContent=new Date().toLocaleDateString("zh-CN")+" · "+
+    ($("studyStart").value||"21:00")+" 开始 · 共 "+$("studyMins").value+" 分钟 · 主攻 "+
+    $("studyMain").value+($("studyEssay").value==="1"?" · 作文日":"");
+});
 
-/* ---------- 5. 错题本 ---------- */
+/* ---------- 4. 错题本 ---------- */
 if(!Array.isArray(save.wrongs)){
   save.wrongs=[
    {id:1,subject:"数学",cause:"审题漏条件",q:"（示例）导数题求单调区间，漏了定义域",idea:"先写定义域再求导；看到 ln 先想 x>0",mastered:false,date:new Date().toISOString().slice(0,10)},
@@ -514,19 +448,51 @@ $("wAddBtn").onclick=()=>{
   $(id).addEventListener("input",renderWrongs);
   $(id).addEventListener("change",renderWrongs);
 });
-$("wExportBtn").onclick=()=>{
+function buildWrongMarkdown(){
+  const order=["数学","英语","语文","政治","历史","地理"];
+  const mastered=save.wrongs.filter(w=>w.mastered).length;
+  let md="# 📕 错题本\n\n导出于 "+new Date().toLocaleDateString("zh-CN")+
+    " · 共 "+save.wrongs.length+" 道 · 已掌握 "+mastered+" 道\n";
+  order.forEach(sub=>{
+    const items=save.wrongs.filter(w=>w.subject===sub);
+    if(!items.length)return;
+    md+="\n## "+sub+"（"+items.length+" 道）\n";
+    items.forEach((w,i)=>{
+      md+="\n### "+(i+1)+". "+(w.mastered?"✅ 已掌握":"⬜ 未掌握")+" · "+w.q+"\n"+
+        "- 错因："+w.cause+"\n- 日期："+(w.date||"—")+
+        "\n- 正确思路："+(w.idea||"—")+"\n";
+    });
+  });
+  return md;
+}
+$("wCopyBtn").onclick=()=>{
   if(!save.wrongs.length){toast("错题本是空的");return;}
-  const text="【错题本导出】共 "+save.wrongs.length+" 道，已掌握 "+
-    save.wrongs.filter(w=>w.mastered).length+" 道\n\n"+save.wrongs.map((w,i)=>
-    (i+1)+". ["+w.subject+"·"+w.cause+"] "+w.q+"\n   思路："+(w.idea||"—")+
-    "\n   状态："+(w.mastered?"已掌握":"未掌握")+"（"+(w.date||"")+"）").join("\n\n");
+  const text=buildWrongMarkdown();
+  const fallback=()=>{
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    ta.remove();toast(ok?"📋 已复制 Markdown，可粘贴到笔记软件":"复制失败，请用下载按钮");
+  };
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(()=>toast("📋 已复制，可粘贴到笔记/文档"),()=>toast("复制失败，请重试"));
-  }else toast("当前浏览器不支持自动复制");
+    navigator.clipboard.writeText(text)
+      .then(()=>toast("📋 已复制 Markdown，可粘贴到笔记软件"),fallback);
+  }else fallback();
+};
+$("wDownloadBtn").onclick=()=>{
+  if(!save.wrongs.length){toast("错题本是空的");return;}
+  const blob=new Blob([buildWrongMarkdown()],{type:"text/markdown;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="错题本-"+new Date().toISOString().slice(0,10)+".md";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("⬇️ 已下载错题本 Markdown（共 "+save.wrongs.length+" 道）");
 };
 
 /* ---------- 初始化 ---------- */
-calcScore();calcWords();calcStudy();renderQuest();renderWrongs();
+calcScore();calcWords();calcStudy();renderWrongs();
 </script>
 </body>
 </html>

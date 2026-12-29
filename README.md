@@ -1,14 +1,33 @@
-# 高考提分工具箱 · Gaokao Toolkit
+<div align="center">
 
-> 为高考生做的提分工具箱：把「还差多少分」拆到每一科，把单词复习排成不欠账的节奏，把晚自习 90 分钟排成能执行的时间表——再用闯关和错题本，把计划变成每天的行动。
->
-> A study toolkit for China's Gaokao (college entrance exam) students: break a target score down by subject, generate a rolling vocabulary review schedule, plan a 90-minute evening study session — then turn the plan into daily action with a quest map and a mistake notebook.
+# 高考提分工具箱
+
+### Gaokao Toolkit
+
+**把「还差多少分」拆到每一科，把计划排成每天能执行的表。**
+
+总分拆解 · 单词一背四复习 · 晚自习分配 · 错题本
+
+![纯本地计算](https://img.shields.io/badge/privacy-100%25%20local-2e5e4e)
+![单文件](https://img.shields.io/badge/single--file-HTML-26241f)
+![无依赖](https://img.shields.io/badge/dependencies-none-6f6a5e)
+![可打印](https://img.shields.io/badge/print-ready-2e5e4e)
 
 **在线预览 / Live demo:** （部署 GitHub Pages 后填入链接 / link to be added after enabling GitHub Pages）
 
-![纯本地计算](https://img.shields.io/badge/privacy-100%25%20local-brightgreen)
-![单文件](https://img.shields.io/badge/single--file-HTML-blue)
-![无依赖](https://img.shields.io/badge/dependencies-none-lightgrey)
+`单文件` · `零依赖` · `不联网` · `进度存本机` · `计划可打印` · `错题可导出`
+
+</div>
+
+| 📊 **总分计算器** | 🔤 **单词复习计划** |
+| :--- | :--- |
+| 六科分数与目标总分一填，差距按提分空间拆到每一科，弱科多担、强科守住。 | 一背四复习（+1/+3/+7/+15 天滚动），提前算清峰值日负担，一键打印贴桌边。 |
+| ⏱ **晚自习分配** | 📕 **错题收集本** |
+| 90 分钟按主攻科目自动排表，带具体钟点，作文日模式可选，一键打印。 | 科目+错因+思路建档，筛选清账，复制或下载 Markdown 备份。 |
+
+> 为高考生做的提分工具箱：把单词复习排成不欠账的节奏，把晚自习 90 分钟排成能执行的时间表——再用错题本，把计划变成每天的行动。
+>
+> A study toolkit for China's Gaokao (college entrance exam) students: break a target score down by subject, generate a rolling vocabulary review schedule, plan a 90-minute evening study session — then turn the plan into daily action with a mistake notebook.
 
 ---
 
@@ -26,24 +45,20 @@
 - 「一背四复习」节奏：初背后按 +1 / +3 / +7 / +15 天滚动复习
 - 模拟每一天的真实负担（新词 + 叠加复习），提前标出峰值日
 - 按碎片时段拆分（如 54 词拆成 3 次 × 18），估算峰值日耗时
+- 一键打印：专用打印样式只输出计划表（白底黑字、带参数与日期），贴桌边照着背
 
 ### 3. ⏱ 晚自习 90 分钟分配器 / Evening Study Planner
 - 按主攻科目自动排时间表：主攻 55% / 英语阅读 33% / 收尾 12%
 - 支持作文日模式（阅读减 1 篇 + 作文仿写）
 - 主攻为英语时自动合并阅读与单词复习
 - 生成带具体钟点的可执行时间表
+- 一键打印今晚时间表（打印样式自动隐藏表单与按钮）
 
-### 4. 🗺️ 提分闯关模式 / Score Quest Mode
-- 12 关地图：摸清家底 → 单词开局 → 错题建档 → … → 决战高考，关卡顺序解锁
-- 每关 3 个可执行任务，勾选完成后按完成质量领星（勉强 ⭐ / 达标 ⭐⭐ / 优秀 ⭐⭐⭐）
-- 累计星星（满分 36）对应称号：新手 → 青铜 → 白银 → 黄金 → 钻石 → 王者
-- 地图节点、星级与进度保存在 localStorage，可重置重打
-
-### 5. 📕 错题收集本 / Mistake Notebook
+### 4. 📕 错题收集本 / Mistake Notebook
 - 增删查改：科目 + 错因（概念不清/计算失误/审题漏条件…）+ 题目 + 正确思路
 - 一键标记掌握，统计总数 / 已掌握 / 掌握率
 - 按关键词、科目、掌握状态三重筛选
-- 一键导出为文本并复制，方便粘贴到笔记软件
+- 导出全部错题：复制为 Markdown（按科目分组、含错因/日期/掌握状态），或一键下载 `.md` 文件备份
 - 全部数据只存本机浏览器，不上传
 
 ## 使用方法 / Usage
@@ -54,7 +69,7 @@
 2. **在线使用**：访问上方在线预览链接（GitHub Pages）
 3. **手机使用**：把文件发到手机，用浏览器打开；界面已做移动端适配
 
-所有计算与进度（输入、闯关星级、错题本）均保存在本地浏览器（localStorage），不上传、不收集任何数据。
+所有计算与进度（输入、错题本）均保存在本地浏览器（localStorage），不上传、不收集任何数据。
 
 ## 技术栈 / Tech Stack
 
@@ -62,14 +77,15 @@
 - CSS 变量 + Grid/Flex 布局，响应式适配手机与桌面
 - 提分拆解算法：以「剩余空间占比」的幂函数为权重分配提分任务
 - 复习计划模拟：逐日叠加间隔复习量，计算峰值负担
-- 闯关与错题本状态机 + localStorage 持久化
+- 错题本状态管理 + localStorage 持久化
+- `@media print` 打印样式 + Blob 生成 Markdown 下载，零依赖
 
 ## 为什么做这个 / Why
 
 备考最难的不是努力，而是不知道力气该往哪使：总分差 100 分，到底哪科提、提多少？
 单词背了又忘，是节奏问题还是量的问题？晚自习 90 分钟，怎么分才不浪费？
 计划做出来了，又怎么保证每天真的执行、错题真的清账？
-这个工具把这些问题变成可以算的数、可以打的关、可以清的账——先算账，再决定，然后一天一天打下去。
+这个工具把这些问题变成可以算的数、可以排的表、可以清的账——先算账，再决定，然后一天一天执行下去。
 
 ## 声明 / Disclaimer
 
