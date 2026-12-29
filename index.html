@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高考提分工具箱 · Gaokao Toolkit</title>
+<meta name="description" content="为高考生做的提分工具箱：总分计算与提分拆解、英语单词滚动复习计划、晚自习90分钟时间分配。纯本地计算，不联网，不上传数据。">
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --card2:#16213a; --line:#334155;
+  --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --accent2:#818cf8;
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(160deg,#0f172a,#111c33 55%,#0b1220);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;padding:20px 14px 48px}
+.wrap{max-width:880px;margin:0 auto}
+header{text-align:center;padding:26px 10px 8px}
+header h1{font-size:clamp(26px,6vw,40px);letter-spacing:.04em;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);margin-top:8px;font-size:14px;line-height:1.6}
+.countdown{display:inline-block;margin-top:14px;padding:8px 18px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(56,189,248,.08);font-size:14px}
+.countdown b{color:var(--accent);font-size:18px}
+nav.tabs{display:flex;gap:8px;margin:22px 0 16px;flex-wrap:wrap}
+nav.tabs button{flex:1;min-width:140px;padding:13px 10px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--muted);font-size:15px;cursor:pointer;transition:.2s}
+nav.tabs button.active{background:linear-gradient(90deg,#0369a1,#4338ca);color:#fff;border-color:transparent;font-weight:600}
+section.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px}
+section.panel.active{display:block}
+h2{font-size:19px;margin-bottom:6px}
+.desc{color:var(--muted);font-size:13.5px;line-height:1.65;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#0b1220;color:var(--text);font-size:16px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(90deg,#0284c7,#4f46e5);color:#fff;font-size:16px;font-weight:600;transition:.2s}
+.btn:hover{filter:brightness(1.12)}
+.result{margin-top:20px;display:none}
+.result.show{display:block}
+.big{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat{flex:1;min-width:130px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat .num{font-size:28px;font-weight:700;color:var(--accent)}
+.stat .lab{font-size:12.5px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.bar{height:8px;background:#0b1220;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px}
+.tag.hot{background:rgba(248,113,113,.15);color:var(--bad)}
+.tag.mid{background:rgba(251,191,36,.15);color:var(--warn)}
+.tag.ok{background:rgba(52,211,153,.15);color:var(--good)}
+.note{margin-top:14px;padding:12px 14px;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.25);
+  border-radius:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1}
+.timeline{margin-top:6px}
+.slot{display:flex;gap:12px;align-items:stretch;margin-bottom:10px}
+.slot .time{width:104px;flex:none;text-align:right;color:var(--muted);font-size:13px;padding-top:12px;font-variant-numeric:tabular-nums}
+.slot .block{flex:1;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card2)}
+.slot .block b{font-size:15px}
+.slot .block span{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.55}
+.slot .dur{width:56px;flex:none;text-align:center;padding-top:12px;color:var(--accent);font-weight:700}
+.scroll{overflow-x:auto}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.8}
+@media(max-width:560px){.slot .time{width:82px;font-size:12px}.slot .dur{width:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>高考提分工具箱</h1>
+  <p>总分拆解 · 单词滚动复习 · 晚自习时间分配<br>纯本地计算，不联网、不上传，数据只留在你的浏览器里</p>
+  <div class="countdown">距离高考还有 <b id="cdDays">—</b> 天</div>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="score">📊 总分计算器</button>
+  <button data-tab="words">🔤 单词复习计划</button>
+  <button data-tab="study">⏱ 晚自习分配</button>
+</nav>
+
+<!-- 1. 总分计算器 -->
+<section class="panel active" id="panel-score">
+  <h2>总分计算器</h2>
+  <p class="desc">填入六科当前分数和目标总分，自动算出差距，并按各科「提分空间」把差距拆到每一科——弱科分到更多提分任务，强科以守住为主。</p>
+  <div class="grid" id="scoreInputs"></div>
+  <div class="grid" style="margin-top:12px">
+    <div class="field"><label>目标总分（满分750）</label><input type="number" id="targetTotal" value="495" min="0" max="750"></div>
+    <div class="field"><label>距离高考（天）</label><input type="number" id="daysLeft" value="160" min="1"></div>
+  </div>
+  <button class="btn" onclick="calcScore()">计算提分拆解</button>
+  <div class="result" id="scoreResult"></div>
+</section>
+
+<!-- 2. 单词复习计划 -->
+<section class="panel" id="panel-words">
+  <h2>英语单词滚动复习计划</h2>
+  <p class="desc">输入生词总数和可用天数，生成每日新词量与「一背四复习」节奏：当天初背，之后按 +1、+3、+7、+15 天滚动复习。复习量会随进度叠加，提前看清每天的真实负担。</p>
+  <div class="grid">
+    <div class="field"><label>生词总数（个）</label><input type="number" id="wordTotal" value="2200" min="10"></div>
+    <div class="field"><label>计划天数（天）</label><input type="number" id="wordDays" value="60" min="7"></div>
+    <div class="field"><label>每天可用碎片时段</label>
+      <select id="wordSlots"><option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="4">4 次</option></select></div>
+  </div>
+  <button class="btn" onclick="calcWords()">生成复习计划</button>
+  <div class="result" id="wordResult"></div>
+</section>
+
+<!-- 3. 晚自习分配 -->
+<section class="panel" id="panel-study">
+  <h2>晚自习 90 分钟分配器</h2>
+  <p class="desc">按你的最弱两科自动排 90 分钟晚自习：弱科主攻 + 英语阅读 + 收尾复习，含休息点。选好开始时间和科目权重，生成今晚的时间表。</p>
+  <div class="grid">
+    <div class="field"><label>开始时间</label><input type="time" id="studyStart" value="21:00"></div>
+    <div class="field"><label>总时长（分钟）</label><input type="number" id="studyMins" value="90" min="30" max="240" step="10"></div>
+    <div class="field"><label>主攻科目</label>
+      <select id="studyMain"><option>数学</option><option>英语</option><option>语文</option><option>政治</option><option>历史</option><option>地理</option></select></div>
+    <div class="field"><label>今天是作文日吗</label>
+      <select id="studyEssay"><option value="0">不是</option><option value="1">是（阅读减1篇+作文仿写）</option></select></div>
+  </div>
+  <button class="btn" onclick="calcStudy()">生成今晚时间表</button>
+  <div class="result" id="studyResult"></div>
+</section>
+
+<footer>Gaokao Toolkit · 开源小工具 · 所有计算均在本地完成<br>提分拆解为估算参考，请结合老师建议调整</footer>
+</div>
+
+<script>
+const SUBJECTS=[
+ {name:'语文',full:150,def:82},{name:'数学',full:150,def:25},{name:'英语',full:150,def:48},
+ {name:'政治',full:100,def:79},{name:'历史',full:100,def:47},{name:'地理',full:100,def:63}
+];
+const $=id=>document.getElementById(id);
+
+/* 倒计时：默认次年6月7日，可在总分页改天数 */
+(function(){
+  const now=new Date(); let y=now.getFullYear();
+  let exam=new Date(y,5,7,9,0,0); if(exam<now) exam=new Date(y+1,5,7,9,0,0);
+  const days=Math.ceil((exam-now)/864e5);
+  $('cdDays').textContent=days; $('daysLeft').value=days;
+})();
+
+/* 页签 */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $('panel-'+b.dataset.tab).classList.add('active');
+});
+
+/* 生成六科输入框 */
+$('scoreInputs').innerHTML=SUBJECTS.map((s,i)=>
+ `<div class="field"><label>${s.name}（满分${s.full}）</label>
+  <input type="number" id="sc${i}" value="${s.def}" min="0" max="${s.full}"></div>`).join('');
+
+function calcScore(){
+  const scores=SUBJECTS.map((s,i)=>Math.min(s.full,Math.max(0,+$( 'sc'+i).value||0)));
+  const total=scores.reduce((a,b)=>a+b,0);
+  const target=Math.min(750,Math.max(0,+$('targetTotal').value||0));
+  const days=Math.max(1,+$('daysLeft').value||1);
+  const gap=target-total;
+  /* 提分权重 = 剩余空间占比的平方，弱科权重更高；单科目标封顶为满分的92% */
+  const caps=SUBJECTS.map(s=>Math.round(s.full*0.92));
+  const room=SUBJECTS.map((s,i)=>Math.max(0,caps[i]-scores[i]));
+  const weights=room.map((r,i)=>Math.pow(r/SUBJECTS[i].full,1.6));
+  const wSum=weights.reduce((a,b)=>a+b,0)||1;
+  let adds=weights.map(w=>gap>0?Math.round(gap*w/wSum):0);
+  /* 修正取整误差，差额加到权重最大科 */
+  if(gap>0){const diff=gap-adds.reduce((a,b)=>a+b,0);
+    const mi=weights.indexOf(Math.max(...weights)); adds[mi]+=diff;}
+  adds=adds.map((a,i)=>Math.min(a,room[i]));
+  const rows=SUBJECTS.map((s,i)=>{
+    const pct=Math.round(scores[i]/s.full*100);
+    const tag=pct<35?'<span class="tag hot">最大杠杆</span>':pct<55?'<span class="tag mid">重点提</span>':'<span class="tag ok">守住</span>';
+    return `<tr><td>${s.name}</td><td>${scores[i]} / ${s.full}</td>
+      <td><div class="bar"><i style="width:${pct}%"></i></div></td>
+      <td>${pct}%</td><td>${gap>0?'+'+adds[i]:'—'}</td>
+      <td><b>${scores[i]+Math.max(0,adds[i])}</b></td><td>${tag}</td></tr>`;
+  }).join('');
+  const perWeek=gap>0?(gap/(days/7)).toFixed(1):'0';
+  $('scoreResult').innerHTML=`
+   <div class="big">
+     <div class="stat"><div class="num">${total}</div><div class="lab">当前总分</div></div>
+     <div class="stat"><div class="num">${target}</div><div class="lab">目标总分</div></div>
+     <div class="stat"><div class="num" style="color:${gap>0?'var(--warn)':'var(--good)'}">${gap>0?'+'+gap:'已达标 🎉'}</div><div class="lab">还差分数</div></div>
+     <div class="stat"><div class="num">${perWeek}</div><div class="lab">平均每周需涨（分）</div></div>
+   </div>
+   <div class="scroll"><table>
+     <tr><th>科目</th><th>当前</th><th style="min-width:90px">得分率</th><th></th><th>需提</th><th>目标分</th><th>定位</th></tr>
+     ${rows}</table></div>
+   <div class="note">${gap>0
+     ?`拆解逻辑：得分率越低、剩余空间越大，分到的提分任务越多；单科目标封顶满分的 92%，不做不切实际的假设。距高考 ${days} 天，平均每周涨 ${perWeek} 分——把周目标再拆到每天的错题和单词量上，就能落地。`
+     :'当前总分已达到目标，接下来以守住强科、补齐短板波动为主，定期用限时套卷验证稳定性。'}</div>`;
+  $('scoreResult').classList.add('show');
+}
+
+function calcWords(){
+  const total=Math.max(10,+$('wordTotal').value||0);
+  const days=Math.max(7,+$('wordDays').value||7);
+  const slots=+$('wordSlots').value||3;
+  const perDay=Math.ceil(total/days);
+  const perSlot=Math.ceil(perDay/slots);
+  const reviewGap=[1,3,7,15];
+  /* 模拟每日复习负担：第d天的复习量 = 各间隔前学的新词 */
+  const load=[];
+  for(let d=1;d<=days+15;d++){
+    let rev=0; reviewGap.forEach(g=>{const src=d-g; if(src>=1&&src<=days) rev+=perDay;});
+    const fresh=d<=days?perDay:0;
+    load.push({d,fresh,rev,sum:fresh+rev});
+  }
+  const peak=load.reduce((m,x)=>x.sum>m.sum?x:m,load[0]);
+  const showDays=[1,2,3,4,5,7,10,15,20,30,Math.min(days,45),days,days+7,days+15]
+    .filter((v,i,a)=>v>=1&&a.indexOf(v)===i).sort((a,b)=>a-b);
+  const rows=showDays.map(d=>{const x=load[d-1];
+    return `<tr><td>第 ${d} 天</td><td>${x.fresh||'—'}</td><td>${x.rev||'—'}</td><td><b>${x.sum}</b></td>
+      <td>${x.sum>=peak.sum?'<span class="tag hot">峰值日</span>':''}</td></tr>`;}).join('');
+  const minsPerDay=Math.round(peak.sum*5/60);
+  $('wordResult').innerHTML=`
+   <div class="big">
+     <div class="stat"><div class="num">${perDay}</div><div class="lab">每天新词（个）</div></div>
+     <div class="stat"><div class="num">${perSlot} × ${slots}</div><div class="lab">拆到每次碎片（个×次）</div></div>
+     <div class="stat"><div class="num">${peak.sum}</div><div class="lab">复习峰值日总量（个）</div></div>
+     <div class="stat"><div class="num">约${minsPerDay}分钟</div><div class="lab">峰值日耗时（5秒/词）</div></div>
+   </div>
+   <div class="scroll"><table>
+     <tr><th>日期</th><th>新词</th><th>滚动复习</th><th>当天总量</th><th></th></tr>${rows}</table></div>
+   <div class="note">节奏说明：初背用「读音→意思→拼读」出声快读，约 5 秒/词；复习只扫不认识的，认识的直接划掉。
+   红线：<b>复习不许欠账</b>——欠一天，后面峰值日会叠成两倍。计划在第 ${days} 天学完全部新词，之后再用 15 天把最后一轮复习收尾。</div>`;
+  $('wordResult').classList.add('show');
+}
+
+function fmtTime(base,addMin){
+  const t=new Date(base.getTime()+addMin*60000);
+  return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+}
+function calcStudy(){
+  const [h,m]=($('studyStart').value||'21:00').split(':').map(Number);
+  const total=Math.min(240,Math.max(30,+$('studyMins').value||90));
+  const main=$('studyMain').value, essay=$('studyEssay').value==='1';
+  const base=new Date(); base.setHours(h,m,0,0);
+  /* 比例：主攻55% / 英语阅读(或作文)33% / 收尾12%，主攻为英语时阅读并入主攻 */
+  let plan;
+  if(main==='英语'){
+    plan=[
+      {t:main+'主攻',d:Math.round(total*0.6),s:'阅读限时训练 + 错题精读，生词当场标记'},
+      {t:'单词滚动复习',d:Math.round(total*0.25),s:'今日新词最后一扫 + 到期复习词'},
+      {t:'收尾复盘',d:0,s:'政史地碎片知识点 + 明日任务写进本子'}];
+  }else{
+    plan=[
+      {t:main+'主攻',d:Math.round(total*0.55),s:'例题精讲15分钟 → 独立做题 → 错题订正（比例约 3:5:2）'},
+      {t:essay?'英语阅读1篇 + 作文仿写':'英语阅读2篇',d:Math.round(total*0.33),
+       s:essay?'阅读限时1篇，剩余时间背诵并仿写作文好句':'两篇限时阅读，错题定位原文依据'},
+      {t:'收尾',d:0,s:'今日单词最后一扫 + 政史地碎片 + 明日任务'}];
+  }
+  plan[plan.length-1].d=total-plan.reduce((a,p)=>a+p.d,0);
+  let cur=0;
+  const html=plan.map(p=>{
+    const seg=`<div class="slot"><div class="time">${fmtTime(base,cur)}–${fmtTime(base,cur+p.d)}</div>
+      <div class="block"><b>${p.t}</b><span>${p.s}</span></div>
+      <div class="dur">${p.d}′</div></div>`;
+    cur+=p.d; return seg;
+  }).join('');
+  $('studyResult').innerHTML=`
+   <div class="timeline">${html}</div>
+   <div class="note">共 ${total} 分钟，${fmtTime(base,0)} 开始、${fmtTime(base,total)} 结束。
+   原则：主攻科目单日不超过 1 小时，超时收益递减；每段之间站起来活动 1 分钟不算在表内。
+   睡前把今天的错题和生词过最后一遍，睡眠本身就是记忆巩固的一部分。</div>`;
+  $('studyResult').classList.add('show');
+}
+
+/* 打开即算一版，给用户直观示例 */
+calcScore(); calcWords(); calcStudy();
+</script>
+</body>
+</html>
